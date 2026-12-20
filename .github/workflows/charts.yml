@@ -1,0 +1,44 @@
+name: Update music charts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 5 * * *'
+  push:
+    paths:
+      - '.github/workflows/charts.yml'
+permissions:
+  contents: write
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public Apple Music charts and Audius trending metadata
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, urllib.request as req, datetime
+          def get(url):
+              with req.urlopen(req.Request(url,headers={'User-Agent':'TaktCharts/1.0'}),timeout=15) as response:
+                  return json.load(response)
+          path=pathlib.Path('charts.json')
+          data=json.loads(path.read_text()) if path.exists() else {}
+          now=int(datetime.datetime.now().timestamp()*1000)
+          for k,r in enumerate(['ru','us','gb']):
+              try:
+                  a=get('https://rss.marketingtools.apple.com/api/v2/'+r+'/music/most-played/100/songs.json')['feed']['results']
+                  assert a
+                  data[str(k)]={'at':now,'data':[dict(a=x['artistName'],t=x['name'],img=x.get('artworkUrl100',''),url=x['url'],s=3) for x in a]}
+                  print(r,len(a))
+              except Exception as e: print(r,e)
+          try:
+              radio=get('https://api.audius.co/v1/tracks/trending?time=week&limit=40&app_name=TaktMusic')['data']
+              data['radio']=[{**{k:x.get(k) for k in ('title','id','genre','artwork','play_count','release_date','is_streamable','is_stream_gated','is_available','is_explicit')},'user':{k:x['user'].get(k) for k in ('id','name','profile_picture')}} for x in radio if x.get('is_streamable') and not x.get('is_stream_gated')]
+          except Exception as e: print(e)
+          assert data
+          path.write_text(json.dumps(data,ensure_ascii=False))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add charts.json
+          git diff --cached --quiet || (git commit -m 'Update public charts' && git pull --rebase && git push)
