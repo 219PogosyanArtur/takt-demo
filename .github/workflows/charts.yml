@@ -2,7 +2,7 @@ name: Takt radio charts
 on:
   workflow_dispatch:
   schedule:
-    - cron: '21 20 * * *'
+    - cron: '21 9,20 * * *'
   push:
     paths:
       - '.github/workflows/charts.yml'
@@ -11,7 +11,7 @@ permissions:
 jobs:
   charts:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - name: Build regional radio rankings and free Audius feed
@@ -104,6 +104,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add charts.json
+          if python3 scripts/catalog.py; then git add catalog.json; fi
           for f in Electrodoodle.mp3 Local-Forecast.mp3; do if test -f "$f"; then git add "$f"; fi; done
           git diff --cached --quiet && exit 0
           git commit -m "Update radio charts and Audius picks"
