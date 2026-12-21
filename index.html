@@ -18,7 +18,7 @@ dialog{background-color:#141127df}dialog[open]{animation:rise .3s ease-out}#hero
 @keyframes rise{from{opacity:0;transform:translateY(25px) scale(.96)}}@keyframes drift{to{transform:scale(1.24) translateX(4%);filter:hue-rotate(35deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .card img{aspect-ratio:1;object-fit:cover}.person img,.portrait{border-radius:50%}.portrait{width:128px;height:128px;object-fit:cover;display:block;margin:10px auto}.ranked{display:flex;width:100%;text-align:left;justify-content:flex-start;padding:8px;overflow-wrap:anywhere;border-radius:14px}.ranked img{height:42px;width:42px;border-radius:10px}.ranked small{max-width:95px}.ranked span{overflow:hidden}textarea{width:100%;height:125px;background:#ffffff13;border-radius:15px;border:none;padding:12px;font:inherit;color:white}a{color:var(--a)}#feed .line{margin-top:20px}#feed h2{margin:0}#feed p{margin:6px 0 14px}.wrap button{max-width:100%;overflow:hidden}button.on{background:#ffffff16}#box{margin-top:12px}
-#hero{padding:21px 0 15px}#hero h1{font-size:30px;margin:6px 0 11px}#hero .big{width:63px;height:63px}#charts h2{margin:18px 0 10px}.quick{display:flex;gap:8px;margin-bottom:16px}.quick .chip{flex:1;padding:11px 6px;font-size:13px}#charts .wrap{margin:5px 0 12px}.rank{width:24px;text-align:center}.tile{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,hsl(var(--h) 75% 55%),#4a318f)}#charts .list{margin:8px 0}#charts .on{background:var(--a);color:#110f18}label.row input{width:22px;height:22px;accent-color:var(--a);flex:none}label.row{gap:10px;cursor:pointer}label.row img{width:38px;height:38px;border-radius:10px}.bottom{position:sticky;bottom:-18px;padding:12px 0;background:#211e32}.primary{background:var(--a)!important;color:#16101d;width:100%;margin-top:8px;font-weight:bold}.primary:disabled{opacity:.45}#options{max-height:48dvh;overflow:auto}#charts .chip{padding:10px 12px}.ranked{min-width:0}#charts .row{min-width:0}#charts small{white-space:normal}.song span small{white-space:nowrap!important}#logo:after{content:"5.0";font-size:10px;letter-spacing:0;border:1px solid #fff4;border-radius:10px;padding:3px 6px;color:var(--a)}
+#hero{padding:21px 0 15px}#hero h1{font-size:30px;margin:6px 0 11px}#hero .big{width:63px;height:63px}#charts h2{margin:18px 0 10px}.quick{display:flex;gap:8px;margin-bottom:16px}.quick .chip{flex:1;padding:11px 6px;font-size:13px}#charts .wrap{margin:5px 0 12px}.rank{width:24px;text-align:center}.tile{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,hsl(var(--h) 75% 55%),#4a318f)}#charts .list{margin:8px 0}#charts .on{background:var(--a);color:#110f18}label.row input{width:22px;height:22px;accent-color:var(--a);flex:none}label.row{gap:10px;cursor:pointer}label.row img{width:38px;height:38px;border-radius:10px}.bottom{position:sticky;bottom:-18px;padding:12px 0;background:#211e32}.primary{background:var(--a)!important;color:#16101d;width:100%;margin-top:8px;font-weight:bold}.primary:disabled{opacity:.45}#options{max-height:48dvh;overflow:auto}#charts .chip{padding:10px 12px}.ranked{min-width:0}#charts .row{min-width:0}#charts small{white-space:normal}.song span small{white-space:nowrap!important}#logo:after{content:"5.1";font-size:10px;letter-spacing:0;border:1px solid #fff4;border-radius:10px;padding:3px 6px;color:var(--a)}
 .countries{position:relative;display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.countries button{flex:none}.mosaic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px;overflow:hidden}.mosaic img{width:100%;border-radius:0!important;display:block}.mosaic+b{margin-top:9px}.card{min-width:0}button:active{transform:scale(.95)}.row>.song{min-width:0}.row .song span{min-width:0}#personal p,#charts p{line-height:1.45}dialog .row .song{overflow:hidden}dialog .rank{flex:none}
 </style>
 <body><header><strong id="logo"></strong><div id="actions"></div></header><main></main><footer></footer><dialog></dialog><div hidden id="toast"></div><input hidden type=file multiple accept="audio/*" id="files"><audio preload="metadata" playsinline x-webkit-airplay="allow"></audio>
@@ -107,15 +107,16 @@ function mediaState(){
  }catch{}
 }
 function cancelTimer(){clearTimeout(watchdog)}
+function bufferStatus(t){let el=$('footer .song small');if(el&&cur!=null)el.textContent=t||artists[cur]}
 function arm(id){cancelTimer();if(requested)watchdog=setTimeout(()=>recover(id),16000)}
 function start(k){
  if(!queue.length||!src[queue[k]])return toast('Выбери песню из каталога')
- pos=k;cur=queue[k];retries=0;lastPos=0;requested=true;let fresh=streams.get(meta[cur]?.id);connect(fresh&&fresh.until>Date.now()?fresh.url:src[cur]);refresh()
+ pos=k;cur=queue[k];retries=0;lastPos=0;requested=true;let fresh=streams.get(meta[cur]?.id);connect(fresh&&fresh.until>Date.now()?fresh.url:src[cur]);refresh();bufferStatus('Подключение…')
 }
 function connect(url){
  let id=++serial
  audio.onerror=()=>recover(id)
- audio.onwaiting=()=>arm(id)
+ audio.onwaiting=()=>{if(requested){arm(id);bufferStatus(retries?"Повторное подключение…":"Буферизация…")}}
  audio.onloadedmetadata=()=>{if(id===serial&&lastPos&&lastPos<audio.duration)audio.currentTime=lastPos}
  audio.src=url;mediaState();playNow(id)
 }
@@ -131,7 +132,7 @@ function playNow(id){
 }
 async function recover(id){
  if(!requested||id!==serial)return
- cancelTimer();let token=++serial
+ cancelTimer();bufferStatus('Повторное подключение…');let token=++serial
  lastPos=audio.currentTime||lastPos
  if(meta[cur]&&retries++<2&&navigator.onLine!==false){
  let url=src[cur]
@@ -145,7 +146,7 @@ async function recover(id){
  if(token===serial&&requested)connect(url)
  return
  }
- requested=false;audio.pause();failures.add(cur);mediaState()
+ requested=false;audio.pause();bufferStatus();failures.add(cur);mediaState()
  if(station&&navigator.onLine!==false&&failures.size<3){
  let k=queue.findIndex((i,k)=>k>pos&&!failures.has(i))
  if(k>=0){toast('Поток прервался · следующий трек');start(k);return}
@@ -155,7 +156,7 @@ async function recover(id){
  overlay(titles[cur],'<p>'+why+'</p><div class="wrap">'+chip('Повторить','modal.close();start(pos)','repeat')+(queue.length>1?chip('Далее','modal.close();step(1)','skip-forward'):'')+chip('Найти в VK','openVKCurrent()','search')+'</div>')
 }
 function openVKCurrent(){window.open('https://vk.com/audio?q='+enc(artists[cur]+' '+titles[cur]),'_blank','noopener,noreferrer')}
-function pauseNow(){requested=false;cancelTimer();audio.pause();mediaState()}
+function pauseNow(){requested=false;cancelTimer();audio.pause();bufferStatus();mediaState()}
 function toggle(){if(!audio.src)return mix(0);if(requested&&!audio.paused)return pauseNow();if(audio.error||!requested&&audio.readyState===0)return start(pos);playNow(serial)}
 audio.onended=()=>repeat?start(pos):step(1)
 audio.onplaying=()=>{requested=true;cancelTimer();failures.clear();lastPos=0;hist=[cur,...hist.filter(i=>i!==cur)].slice(0,12);save();mediaState();refresh()}
@@ -285,6 +286,7 @@ function showChart(){
  let el=$('#charts');if(!el)return
  let d=cache[region]
  el.innerHTML='<div class="line"><h2 style="flex:1">Радиочарты</h2>'+btn('repeat','Обновить чарты','loadChart(region,true)','glass')+'</div><div class="countries">'+Object.keys(markets).map((k,i)=>chip(markets[k],"loadChart(&quot;"+k+"&quot;)",'',region===k?'on':'')).join('')+'</div>'+(d?'<h3>'+chartTitle()+'</h3><p>По эфирам отдельных станций · сбор '+new Date(d.at).toLocaleDateString('ru')+' '+chartStatus+'</p><div class="list">'+chartRows(6)+'</div>'+chip('Весь чарт · '+d.data.length,'wholeChart()','list-music')+'<p>Здесь можно найти полную запись или добавить название в коллекцию. Доступность зависит от каталога.</p>':'<p>'+(chartStatus||'Проверенных данных для этой страны пока нет.')+'</p>')
+ if(region==='tm'&&!d)el.querySelector('p').innerHTML='Нет статистики радиоэфиров. '+link('https://popnable.com/turkmenistan/charts/hot100-songs','Новые песни Туркменистана · Popnable')
  let bar=el.querySelector('.countries'),active=bar.querySelector('.on')
  if(active)bar.scrollLeft=Math.max(0,active.offsetLeft-bar.offsetLeft-bar.clientWidth/2+active.offsetWidth/2)
 }
@@ -355,7 +357,7 @@ function vkWidget(u){
  return 'https://vk.com/widget_playlist.php?'+new URLSearchParams({app:0,width:'100%',_ver:1,oid:m[1],pid:m[2],hash:key,startWidth:340,url:redir})
 }
 function vkBox(){
- overlay('VK Музыка · 5.0','<div class="wrap">'+chip('VK Музыка','vkStart()','check')+chip('Яндекс','source=1;importBox()')+chip('Spotify','source=0;importBox()')+'</div><h3>Перенести треки</h3><p>'+link('https://vk.com/audio','Открой VK')+', скопируй сразу несколько строк с исполнителями и названиями и вставь сюда. Можно выбрать один файл со всем списком.</p><textarea id="paste" placeholder="Исполнитель — Трек&#10;или ссылка на плейлист VK" oninput="vkHint()"></textarea><p id="warn" role="status"></p><button id="vkSubmit" class="primary" onclick="transfer()">Выбрать треки</button><div class="wrap">'+chip('Вставить','vkPaste()')+chip('Файл списка',"$(&quot;#imp&quot;).click()",'folder-open')+'</div><input hidden type=file id="imp" accept=".csv,.txt,.json,.m3u,.m3u8" onchange="readImport(this).then(vkHint)"><p>Список сохраняется на этом устройстве. Ссылка открывает плейлист отдельно. Вход в аккаунт и доступ к аудиофайлам через Такт пока недоступны.</p>')
+ overlay('VK Музыка · 5.1','<div class="wrap">'+chip('VK Музыка','vkStart()','check')+chip('Яндекс','source=1;importBox()')+chip('Spotify','source=0;importBox()')+'</div><h3>Перенести треки</h3><p>'+link('https://vk.com/audio','Открой VK')+', скопируй сразу несколько строк с исполнителями и названиями и вставь сюда. Можно выбрать один файл со всем списком.</p><textarea id="paste" placeholder="Исполнитель — Трек&#10;или ссылка на плейлист VK" oninput="vkHint()"></textarea><p id="warn" role="status"></p><button id="vkSubmit" class="primary" onclick="transfer()">Выбрать треки</button><div class="wrap">'+chip('Вставить','vkPaste()')+chip('Файл списка',"$(&quot;#imp&quot;).click()",'folder-open')+'</div><input hidden type=file id="imp" accept=".csv,.txt,.json,.m3u,.m3u8" onchange="readImport(this).then(vkHint)"><p>Список сохраняется на этом устройстве. Ссылка открывает плейлист отдельно. Вход в аккаунт и доступ к аудиофайлам через Такт пока недоступны.</p>')
 }
 function vkHint(){
  if(!$('#vkSubmit'))return
