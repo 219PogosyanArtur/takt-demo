@@ -1,8 +1,8 @@
-name: Update music charts
+name: Takt radio charts
 on:
   workflow_dispatch:
   schedule:
-    - cron: '21 5 * * *'
+    - cron: '21 20 * * *'
   push:
     paths:
       - '.github/workflows/charts.yml'
@@ -11,34 +11,69 @@ permissions:
 jobs:
   charts:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch public Apple Music charts and Audius trending metadata
+      - name: Build regional radio rankings and free Audius feed
         run: |
           python3 - <<'PY'
-          import json, pathlib, urllib.request as req, datetime
+          import concurrent.futures,html,json,pathlib,re,time,urllib.request
+          stations=dict(ru="evropa-plyus russkoe dfm marusya-fm",am="lav mfmmusic aurora",ge="amra positive electronauts",az="naz media autolifeazerbaijan",by="radio-minsk novoe-belarus unistar narodnoe-belarus",kz="radionskz toiduman loveradio",kg="suiunchu hit iradiosunshine",md="hitfm love916 dancefm",tj="kand dier tiroz sadoikhuchand",uz="alo qalbimnavosi fonoteka",ua="hit.fm kiss.fm nrj")
           def get(url):
-              with req.urlopen(req.Request(url,headers={'User-Agent':'TaktCharts/1.0'}),timeout=15) as response:
-                  return json.load(response)
-          path=pathlib.Path('charts.json')
-          data=json.loads(path.read_text()) if path.exists() else {}
-          now=int(datetime.datetime.now().timestamp()*1000)
-          for k,r in enumerate(['ru','us','gb']):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'TaktCharts/2.0'}),timeout=14) as r:
+                  return r.read(6000000).decode('utf-8','replace')
+          def collect(pair):
+              c,name=pair
+              top=c in ('ru','by')
+              url='https://top-radio.ru/tracks/'+name if top else 'https://onlineradiobox.com/'+c+'/'+name+'/playlist/?lang=en'
               try:
-                  a=get('https://rss.marketingtools.apple.com/api/v2/'+r+'/music/most-played/100/songs.json')['feed']['results']
-                  assert a
-                  data[str(k)]={'at':now,'data':[dict(a=x['artistName'],t=x['name'],img=x.get('artworkUrl100',''),url=x['url'],s=3) for x in a]}
-                  print(r,len(a))
-              except Exception as e: print(r,e)
+                  page=get(url)
+                  if top:
+                      rows=re.findall(r'class="count">(\d+)</span>\s*<span class="artist">([^<]+)</span> - <span class="song">([^<]+)</span>',page)
+                  else:
+                      rows=[]
+                      for line in re.findall(r'class="track_history_item">([^\n]+)',page):
+                          parts=re.split(r'\s+[-–—]\s+',re.sub('<[^>]*>','',line).strip(),maxsplit=1)
+                          if len(parts)==2: rows.append((1,*parts))
+                  return c,url,rows
+              except Exception as e:
+                  print(c,name,e)
+                  return c,url,[]
+          path=pathlib.Path('charts.json')
+          old=json.loads(path.read_text()) if path.exists() else {}
+          data=old if old.get('version')==5 else {'version':5}
+          now=int(time.time()*1000)
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              results=list(pool.map(collect,[(c,n) for c,v in stations.items() for n in v.split()]))
+          for code in stations:
+              tally={}
+              urls=[]
+              for c,url,rows in results:
+                  if c!=code or not rows: continue
+                  urls.append(url)
+                  for n,a,t in rows:
+                      a,t=[html.unescape(x).strip() for x in (a,t)]
+                      a=re.sub(r'^\d+ [A-Z ]+ CCL[IVX]+ ','',a)
+                      if a.casefold()==t.casefold() or re.search(r'\bradio\b|\bfm\b|news|appstore|голосовые|congratulations|publicitate|otbivka|джингл|реклам|ротация|заставка|отбивка|reklam|advert|slogan',a,re.I): continue
+                      if not a or not t or len(a+t)>170 or re.search(r'jingle|реклам|анонс|identification|sweep(er)?\b|station id|https?://|^unknown$',a+' '+t,re.I): continue
+                      key=(a.casefold(),t.casefold())
+                      tally.setdefault(key,dict(a=a,t=t,s=5,n=0))['n']+=int(n)
+              rows=sorted(tally.values(),key=lambda x:-x['n'])[:100]
+              print(code,len(rows),len(urls),rows[:1])
+              if rows and (len(rows)>=50 or code not in data):
+                  data[code]=dict(at=now,data=rows,urls=urls)
           try:
-              radio=get('https://api.audius.co/v1/tracks/trending?time=week&limit=40&app_name=TaktMusic')['data']
-              data['radio']=[{**{k:x.get(k) for k in ('title','id','genre','artwork','play_count','release_date','is_streamable','is_stream_gated','is_available','is_explicit')},'user':{k:x['user'].get(k) for k in ('id','name','profile_picture')}} for x in radio if x.get('is_streamable') and not x.get('is_stream_gated')]
+              tracks=json.loads(get('https://api.audius.co/v1/tracks/trending?time=week&limit=100&app_name=TaktMusic'))['data']
+              songs=[{**{k:x.get(k) for k in ('title','id','genre','artwork','play_count','release_date','is_streamable','is_stream_gated','is_available','is_explicit','duration','mood','tags')},'user':{k:x['user'].get(k) for k in ('id','name','profile_picture')}} for x in tracks if x.get('is_streamable') and not x.get('is_stream_gated') and x.get('is_available')!=False and (x.get('duration') or 0)>35]
+              if songs: data['radio']=songs
           except Exception as e: print(e)
-          assert data
-          path.write_text(json.dumps(data,ensure_ascii=False))
+          assert len(data)>1
+          path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add charts.json
-          git diff --cached --quiet || (git commit -m 'Update public charts' && git pull --rebase && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Update radio charts and Audius picks"
+          git pull --rebase origin main
+          git push
