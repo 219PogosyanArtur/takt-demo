@@ -18,7 +18,7 @@ dialog{background-color:#141127df}dialog[open]{animation:rise .3s ease-out}#hero
 @keyframes rise{from{opacity:0;transform:translateY(25px) scale(.96)}}@keyframes drift{to{transform:scale(1.24) translateX(4%);filter:hue-rotate(35deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .card img{aspect-ratio:1;object-fit:cover}.person img,.portrait{border-radius:50%}.portrait{width:128px;height:128px;object-fit:cover;display:block;margin:10px auto}.ranked{display:flex;width:100%;text-align:left;justify-content:flex-start;padding:8px;overflow-wrap:anywhere;border-radius:14px}.ranked img{height:42px;width:42px;border-radius:10px}.ranked small{max-width:95px}.ranked span{overflow:hidden}textarea{width:100%;height:125px;background:#ffffff13;border-radius:15px;border:none;padding:12px;font:inherit;color:white}a{color:var(--a)}#feed .line{margin-top:20px}#feed h2{margin:0}#feed p{margin:6px 0 14px}.wrap button{max-width:100%;overflow:hidden}button.on{background:#ffffff16}#box{margin-top:12px}
-#hero{padding:21px 0 15px}#hero h1{font-size:30px;margin:6px 0 11px}#hero .big{width:63px;height:63px}#charts h2{margin:18px 0 10px}.quick{display:flex;gap:8px;margin-bottom:16px}.quick .chip{flex:1;padding:11px 6px;font-size:13px}#charts .wrap{margin:5px 0 12px}.rank{width:24px;text-align:center}.tile{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,hsl(var(--h) 75% 55%),#4a318f)}#charts .list{margin:8px 0}#charts .on{background:var(--a);color:#110f18}label.row input{width:22px;height:22px;accent-color:var(--a);flex:none}label.row{gap:10px;cursor:pointer}label.row img{width:38px;height:38px;border-radius:10px}.bottom{position:sticky;bottom:-18px;padding:12px 0;background:#211e32}.primary{background:var(--a)!important;color:#16101d;width:100%;margin-top:8px;font-weight:bold}.primary:disabled{opacity:.45}#options{max-height:48dvh;overflow:auto}#charts .chip{padding:10px 12px}.ranked{min-width:0}#charts .row{min-width:0}#charts small{white-space:normal}.song span small{white-space:nowrap!important}#logo:after{content:"6.0";font-size:10px;letter-spacing:0;border:1px solid #fff4;border-radius:10px;padding:3px 6px;color:var(--a)}
+#hero{padding:21px 0 15px}#hero h1{font-size:30px;margin:6px 0 11px}#hero .big{width:63px;height:63px}#charts h2{margin:18px 0 10px}.quick{display:flex;gap:8px;margin-bottom:16px}.quick .chip{flex:1;padding:11px 6px;font-size:13px}#charts .wrap{margin:5px 0 12px}.rank{width:24px;text-align:center}.tile{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,hsl(var(--h) 75% 55%),#4a318f)}#charts .list{margin:8px 0}#charts .on{background:var(--a);color:#110f18}label.row input{width:22px;height:22px;accent-color:var(--a);flex:none}label.row{gap:10px;cursor:pointer}label.row img{width:38px;height:38px;border-radius:10px}.bottom{position:sticky;bottom:-18px;padding:12px 0;background:#211e32}.primary{background:var(--a)!important;color:#16101d;width:100%;margin-top:8px;font-weight:bold}.primary:disabled{opacity:.45}#options{max-height:48dvh;overflow:auto}#charts .chip{padding:10px 12px}.ranked{min-width:0}#charts .row{min-width:0}#charts small{white-space:normal}.song span small{white-space:nowrap!important}#logo:after{content:"6.1";font-size:10px;letter-spacing:0;border:1px solid #fff4;border-radius:10px;padding:3px 6px;color:var(--a)}
 .countries{position:relative;display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.countries button{flex:none}.mosaic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px;overflow:hidden}.mosaic img{width:100%;border-radius:0!important;display:block}.mosaic+b{margin-top:9px}.card{min-width:0}button:active{transform:scale(.95)}.row>.song{min-width:0}.row .song span{min-width:0}#personal p,#charts p{line-height:1.45}dialog .row .song{overflow:hidden}dialog .rank{flex:none}
 .credits{font-size:12px}.row .song small{max-width:100%}#mine{margin-top:16px}#mine h2{margin:8px 0}#mine p{line-height:1.45}#charts .wrap{margin:6px 0 8px}#charts .wrap .chip{flex:1;padding:12px 8px}#charts .on{background:linear-gradient(115deg,#c0afff,#82e8ff);color:#110f18}#charts .row{padding-block:3px}#charts p{margin:6px 0 10px}.quick{margin-bottom:4px}#charts h2{margin:12px 0}.tile{border:1px solid #ffffff25}.row .song{overflow:hidden}#hero{margin-top:20px}.credits a{color:inherit}#feed .card img{background:#24212e}
 </style>
@@ -89,7 +89,7 @@ function draw(){
 let rail=moods.map((m,i)=>i?'<button class="card" onclick="mix('+i+')">'+pic(images[i])+'<b>'+m+'</b><small>'+['','Поп • Электроника','Драйв • Биты','Лоу-фай • Фокус','Мягкий грув','Синтвейв','Лёгкий ритм'][i]+'</small></button>':'').join('')
 if(page===0){main.innerHTML='<div class="quick">'+chip('Перенос из VK','vkStart()','plus')+chip('Мои треки','go(2)','library')+'</div>'+'<div id="mine"></div><div id="charts"></div><section id="hero"><canvas></canvas><div id="power">'+btn(station&&!audio.paused?'pause':'play',station&&!audio.paused?'Пауза':'Слушать волну','flow()','glass big solid')+'</div><h1>Мой поток</h1>'+chip(moods[mood],"show('mood')",'sliders-horizontal')+'</section><div id="feed"></div><div id="personal"></div><h2>Под настроение</h2><div class="rail">'+rail+'</div><div id="newest"></div>';wave();homeMusic();showChart();renderHome();if(trends.length)$('#newest').innerHTML='<h2>Свежее в трендах</h2>'+rows(discover.slice(0,6))}
 if(page===1){main.innerHTML='<h2>Поиск</h2><input id="q" type="search" placeholder="Трек, артист или настроение" oninput="query=this.value;idx++;netQ=null;results()" onkeydown="if(event.keyCode===13)searchNet(query)"><div class="wrap">'+chip('Поиск в Audius','searchNet(query)','search')+moods.slice(1).map((m,i)=>chip(m,'findMood('+(i+1)+')')).join('')+'</div><div id="results"></div>';$('#q').value=query;results()}
-if(page===2)main.innerHTML='<h2>Коллекция</h2>'+importsUI()+'<div class="wrap">'+chip('Свои треки','importMenu()','folder-open')+chip('Плейлист','createList(-1)','plus')+'</div><p>MP3 хранятся в этом браузере. Очистка данных сайта удалит копии.</p>'+lists.map((l,i)=>chip(esc(l.name)+' · '+listData(i).length,'playlist('+i+')','list-music')).join(' ')+(localSongs().length?'<h3>На устройстве</h3>'+rows(localSongs()):'')+libUI()+'<h3>Любимые</h3>'+rows(fav)+'<h3>Недавно играли</h3>'+rows(hist)
+if(page===2)main.innerHTML='<div class="line"><h2 style="flex:1">Коллекция</h2>'+chip('Облако','cloudView()')+'</div>'+importsUI()+'<div class="wrap">'+chip('Свои треки','importMenu()','folder-open')+chip('Плейлист','createList(-1)','plus')+'</div><p>MP3 хранятся в этом браузере. Очистка данных сайта удалит копии.</p>'+lists.map((l,i)=>chip(esc(l.name)+' · '+listData(i).length,'playlist('+i+')','list-music')).join(' ')+(localSongs().length?'<h3>На устройстве</h3>'+rows(localSongs()):'')+libUI()+'<h3>Любимые</h3>'+rows(fav)+'<h3>Недавно играли</h3>'+rows(hist)
 dock()}
 function results(){let found=unique(Object.keys(markets).flatMap(k=>cache[k]?.data||[]).concat(library)).filter(r=>query.trim()&&normalizeSong(r.a+' '+r.t).includes(normalizeSong(query))).slice(0,30);window.found4=found;let norm=t=>t.toLowerCase().replaceAll('ё','е'),ids=all.filter(i=>norm(query).trim().split(/\s+/).every(w=>norm(titles[i]+' '+artists[i]+' '+moods.filter((_,k)=>sets[k].includes(i)).join(' ')+(sets[2].includes(i)?' спорт тренировка':'')).includes(w)));$('#results').innerHTML=(query.trim()&&netQ===query.trim()?'<p>'+busy+'</p>'+(live.length?rows(live):''):'')+(found.length?'<h3>Чарты и мои записи</h3>'+found.map((r,j)=>'<button class="song ranked" onclick="openSong(window.found4['+j+'])">'+smallArt(r,j)+caption(r)+'</button>').join(''):'')+'<h3>В медиатеке</h3>'+(ids.length?rows(ids.slice(0,60)):'<p>Попробуй поиск в Audius</p>')}
 function findMood(i){$('#q').value=query=moods[i];results()}
@@ -475,7 +475,7 @@ function vkWidget(u){
  return 'https://vk.com/widget_playlist.php?'+new URLSearchParams({app:0,width:'100%',_ver:1,oid:m[1],pid:m[2],hash:key,startWidth:340,url:redir})
 }
 function vkBox(){
- overlay('VK Музыка · 6.0','<div class="wrap">'+chip('VK Музыка','vkStart()','check')+chip('Яндекс','source=1;importBox()')+chip('Spotify','source=0;importBox()')+'</div><h3>Перенести треки</h3><p>'+link('https://vk.com/audio','Открой VK')+', скопируй сразу несколько строк с исполнителями и названиями и вставь сюда. Можно выбрать один файл со всем списком.</p><textarea id="paste" placeholder="Исполнитель — Трек&#10;или ссылка на профиль / плейлист VK" oninput="vkHint()"></textarea><p id="warn" role="status"></p><button id="vkSubmit" class="primary" onclick="transfer()">Выбрать треки</button><div class="wrap">'+chip('Вставить','vkPaste()')+chip('Файл списка',"$(&quot;#imp&quot;).click()",'folder-open')+'</div><input hidden type=file id="imp" accept=".csv,.txt,.json,.m3u,.m3u8" onchange="readImport(this).then(vkHint)"><p>Список сохраняется на этом устройстве. Ссылка сохраняется отдельно. Автоматический импорт по профилю пока недоступен. Вход в аккаунт и доступ к аудиофайлам через Такт пока недоступны.</p>')
+ overlay('VK Музыка · 6.1','<div class="wrap">'+chip('VK Музыка','vkStart()','check')+chip('Яндекс','source=1;importBox()')+chip('Spotify','source=0;importBox()')+'</div><h3>Перенести треки</h3><p>'+link('https://vk.com/audio','Открой VK')+', скопируй сразу несколько строк с исполнителями и названиями и вставь сюда. Можно выбрать один файл со всем списком.</p><textarea id="paste" placeholder="Исполнитель — Трек&#10;или ссылка на профиль / плейлист VK" oninput="vkHint()"></textarea><p id="warn" role="status"></p><button id="vkSubmit" class="primary" onclick="transfer()">Выбрать треки</button><div class="wrap">'+chip('Вставить','vkPaste()')+chip('Файл списка',"$(&quot;#imp&quot;).click()",'folder-open')+'</div><input hidden type=file id="imp" accept=".csv,.txt,.json,.m3u,.m3u8" onchange="readImport(this).then(vkHint)"><p>Список сохраняется на этом устройстве. Ссылка сохраняется отдельно. Автоматический импорт по профилю пока недоступен. Вход в аккаунт и доступ к аудиофайлам через Такт пока недоступны.</p>')
 }
 function vkHint(){
  if(!$('#vkSubmit'))return
@@ -553,7 +553,139 @@ function openLink(k){let u=new URL(external[k]),s=u.pathname.match(/^\/(?:intl-\
 localStorage.removeItem('chart4')
 for(let r of library)if(r.s===3){delete r.img;delete r.url}
 if(!Object.hasOwn(markets,region))region='vkru'
+const cloudUI=(()=>{
+// Merge portable metadata only. Local audio stays on its original device.
+const clean = value => String(value ?? '').trim().normalize('NFC')
+const key = song => JSON.stringify([song.a.toLowerCase(), song.t.toLowerCase()])
+function songs(rows) {
+  const unique = new Map()
+  for (const row of rows) {
+    const song = { a: clean(row?.a), t: clean(row?.t) }
+    if (!song.a || !song.t) continue
+    const id = key(song)
+    if (/^[A-Za-z0-9]{1,32}$/.test(row?.audiusId || '')) song.audiusId = row.audiusId
+    if (!unique.has(id) || (!unique.get(id).audiusId && song.audiusId)) unique.set(id, song)
+  }
+  return [...unique.values()]
+}
+function mergeLibrary(local, other) {
+  const playlists = new Map()
+  for (const list of [...local.playlists, ...other.playlists]) {
+    const name = clean(list?.name)
+    if (!name || !Array.isArray(list.tracks)) continue
+    const id = name.toLowerCase()
+    const previous = playlists.get(id)
+    playlists.set(id, {
+      name: previous?.name || name,
+      tracks: songs([...(previous?.tracks || []), ...list.tracks])
+    })
+  }
+  return {
+    tracks: songs([...local.tracks, ...other.tracks]),
+    likes: songs([...local.likes, ...other.likes]),
+    playlists: [...playlists.values()]
+  }
+}
+
+const song = r => ({
+  a: String(r.a || '').slice(0,240),
+  t: String(r.t || '').slice(0,240),
+  ...(typeof r.m?.id === 'string' ? {audiusId:r.m.id} : {})
+})
+function snapshot({library,fav,lists,record,listData}) {
+  return {
+    tracks: library.map(song),
+    likes: fav.map(i=>song(record(i))),
+    playlists: lists.map((l,i)=>({name:String(l.name).slice(0,120),tracks:listData(i).map(song)}))
+  }
+}
+
+const cloudBase='https://cybwyugnrglwafttjivx.supabase.co', cloudKey='sb_publishable_4KE5KqPvT2V3ty-XXvTmvA_iP7I3nyD'
+let cloudSession=null
+function cloudView(note=''){
+ const logged=!!cloudSession
+ overlay('Облако Такта',logged?
+ '<p>'+esc(cloudSession.email)+'</p><p>Объединить треки, лайки и плейлисты с этого устройства и из облака. Одинаковые названия плейлистов объединятся. Удаления не переносятся.</p><button class="primary" onclick="cloudSync()">Объединить коллекции</button><div class="wrap">'+chip('Выйти','cloudExit()')+'</div>':
+ '<p>Для первого входа создай отдельный аккаунт Такта с почтой владельца проекта Supabase.</p><form id="cloudForm" onsubmit="event.preventDefault();cloudLogin(event.submitter?.value===&quot;new&quot;)"><input type="email" placeholder="Электронная почта" aria-label="Электронная почта" autocomplete="username" required><input style="margin:10px 0" type="password" placeholder="Пароль Такта · от 10 символов" aria-label="Пароль Такта" minlength="10" autocomplete="current-password" required><button value="login" class="primary" type="submit">Войти</button><button type="submit" value="new" class="glass chip" style="margin:12px auto">Создать аккаунт</button></form>')
+ $('#box').insertAdjacentHTML('beforeend','<p id="syncNote" role="status"></p><small style="white-space:normal;line-height:1.55">В облако попадут только названия, исполнители, идентификаторы Audius, лайки и списки после нажатия «Объединить коллекции». MP3 останутся на устройстве. После выхода локальная коллекция сохраняется. Вход действует до перезагрузки или окончания сеанса.</small>')
+ $('#syncNote').textContent=note
+}
+async function cloudCall(path,method='GET',body,token){
+ const headers={apikey:cloudKey,'Content-Type':'application/json'}
+ if(token)headers.Authorization='Bearer '+token
+ if(path.startsWith('/rest/')&&method!=='GET')headers.Prefer='return=representation'
+ const res=await fetch(cloudBase+path,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(18000)})
+ let data=await res.json().catch(()=>null)
+ if(!res.ok){
+ const code=data?.error_code||data?.code
+ let message=({email_not_confirmed:'Сначала подтверди почту.',invalid_credentials:'Проверь почту и пароль Такта.',email_address_not_authorized:'Для теста доступна почта владельца Supabase.',weak_password:'Выбери более сложный пароль.',user_already_exists:'Аккаунт уже создан. Нажми «Войти».','23505':'Коллекция изменилась. Повтори объединение.'})[code]
+ if(res.status===401&&token){cloudSession=null;throw Error('Сеанс завершён. Войди снова.')}
+ throw Error(message||(res.status===429?'Слишком много попыток. Попробуй позже.':'Запрос отклонён. Код '+res.status))
+ }
+ return data
+}
+async function cloudTask(fn){
+ let id=pending,msg=$('#syncNote'),buttons=[...document.querySelectorAll('#box button')]
+ if(!msg||msg.dataset.busy)return
+ msg.dataset.busy='1';msg.textContent='Подключение…'
+ buttons.forEach(b=>b.disabled=true)
+ try{await fn(id)}catch(e){
+ let reason=e instanceof TypeError||e.name==='TimeoutError'?'Нет связи с облаком. Попробуй позже.':e.message
+ if(id===pending){if(!cloudSession&&!$('#cloudForm'))cloudView(reason);else msg.textContent=reason}
+ }finally{delete msg.dataset.busy;buttons.forEach(b=>b.disabled=false)}
+}
+function cloudLogin(create){return cloudTask(async id=>{
+ let [mail,pass]=$('#cloudForm').querySelectorAll('input'),email=mail.value.trim(),password=pass.value
+ pass.value=''
+ let data=await cloudCall(create?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password})
+ if(id!==pending||!modal.open)return
+ if(!data?.access_token){cloudView('Проверь письмо с подтверждением. После перехода по ссылке вернись сюда и нажми «Войти».');return}
+ cloudSession={email,token:data.access_token};cloudView('Вход выполнен')
+})}
+function cloudExit(){
+ let old=cloudSession;cloudSession=null;cloudView('Ты вышел на этом устройстве')
+ if(old)cloudCall('/auth/v1/logout?scope=local','POST',null,old.token).catch(()=>{})
+}
+function cloudSync(){return cloudTask(async id=>{
+ const token=cloudSession.token,path='/rest/v1/takt_library?select=revision,collection'
+ let [previous]=await cloudCall(path,'GET',null,token)
+ if(id!==pending||!modal.open||token!==cloudSession?.token)return
+ const before=snapshot({library,fav,lists,record,listData})
+ before.tracks.push(...localSongs().map(i=>song(record(i))))
+ const merged=mergeLibrary(before,previous?.collection||{tracks:[],likes:[],playlists:[]})
+ if(new Blob([JSON.stringify(merged)]).size>950000)throw Error('Список превышает лимит одной коллекции.')
+ const response=await cloudCall(path+(previous?'&revision=eq.'+previous.revision:''),previous?'PATCH':'POST',{collection:merged},token)
+ if(!response?.length)throw Error('Данные изменились на другом устройстве. Повтори объединение.')
+ if(token!==cloudSession?.token)return
+ const byRef=new Map(library.map(r=>[ref(r),r]))
+ function include(r){
+   let k=ref(r),entry=byRef.get(k)
+   if(!entry){entry={a:r.a,t:r.t,s:3};byRef.set(k,entry)}
+   if(r.audiusId&&!entry.m){let i=track({id:r.audiusId,title:r.t,user:{name:r.a}});if(i>=6)byRef.set(k,record(i))}
+   return k
+ }
+ merged.tracks.forEach(include)
+ let unmatched=[]
+ for(let r of merged.likes){let i=convert(byRef.get(include(r)));if(i>=6){if(!fav.includes(i))fav.push(i)}else unmatched.push(r)}
+ for(let l of merged.playlists){
+   let item=lists.find(x=>x.name.trim().toLowerCase()===l.name.toLowerCase())
+   if(!item){item={name:l.name,ids:[],refs:[]};lists.push(item)}
+   item.refs=unique([...(item.refs||[]),...l.tracks.map(include)])
+ }
+ if(unmatched.length){
+   let name='Лайки без аудио',item=lists.find(l=>l.name===name)
+   if(!item){item={name,ids:[],refs:[]};lists.push(item)}
+   item.refs=unique([...(item.refs||[]),...unmatched.map(ref)])
+ }
+ library=[...byRef.values()]
+ if(!store4())throw Error('Облако обновлено. Браузеру не хватило места для локальной копии.')
+ draw()
+ if(id===pending&&modal.open)cloudView('Готово · треков '+merged.tracks.length+' · лайков '+merged.likes.length+' · плейлистов '+merged.playlists.length)
+})}
+
+return {cloudView,cloudSync,cloudExit,cloudLogin}})()
+const {cloudView,cloudSync,cloudExit,cloudLogin}=cloudUI
 function init(){
-restore();library.filter(r=>r.m).forEach(convert);fav=fav.filter(i=>i>=6);hist=hist.filter(i=>i>=6);lists.forEach(l=>l.ids=l.ids.filter(i=>i>=6));trends=ingest(read('radio4',[]));if(trends.length)statusText='Audius · сохранённый эфир';prepare();$('#logo').innerHTML=ic('audio-lines')+'Такт';$('#actions').innerHTML=btn('plus','Добавить музыку','importMenu()')+btn('palette','Оформление',"show('theme')",'glass');paint(theme);draw();loadFeed();loadChart(region);spReturn();if(location.hash==="#vk")vkStart()}
+restore();library.filter(r=>r.m).forEach(convert);fav=fav.filter(i=>i>=6);hist=hist.filter(i=>i>=6);lists.forEach(l=>l.ids=l.ids.filter(i=>i>=6));trends=ingest(read('radio4',[]));if(trends.length)statusText='Audius · сохранённый эфир';prepare();$('#logo').innerHTML=ic('audio-lines')+'Такт';$('#actions').innerHTML=btn('plus','Добавить музыку','importMenu()')+btn('palette','Оформление',"show('theme')",'glass');paint(theme);draw();loadFeed();loadChart(region);spReturn();if(location.hash==="#vk")vkStart();if(location.hash==="#cloud")cloudView()}
 boot()
 </script></body></html>
