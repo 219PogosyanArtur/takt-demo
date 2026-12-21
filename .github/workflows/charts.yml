@@ -25,7 +25,7 @@ jobs:
           def collect(pair):
               c,name=pair
               top=c in ('ru','by')
-              url='https://top-radio.ru/tracks/'+name if top else 'https://onlineradiobox.com/'+c+'/'+name+'/playlist/?lang=en'
+              url='https://top-radio.ru/tracks/'+name if top else 'https://onlineradiobox.com/'+c+'/'+name+'/playlist/1?lang=en'
               try:
                   page=get(url)
                   if top:
@@ -60,7 +60,7 @@ jobs:
                       tally.setdefault(key,dict(a=a,t=t,s=5,n=0))['n']+=int(n)
               rows=sorted(tally.values(),key=lambda x:-x['n'])[:100]
               print(code,len(rows),len(urls),rows[:1])
-              if rows and (len(rows)>=50 or code not in data):
+              if rows and (len(rows)>=100 or code not in data):
                   data[code]=dict(at=now,data=rows,urls=urls)
           try:
               tracks=json.loads(get('https://api.audius.co/v1/tracks/trending?time=week&limit=100&app_name=TaktMusic'))['data']
