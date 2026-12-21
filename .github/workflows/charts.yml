@@ -67,12 +67,44 @@ jobs:
               songs=[{**{k:x.get(k) for k in ('title','id','genre','artwork','play_count','release_date','is_streamable','is_stream_gated','is_available','is_explicit','duration','mood','tags')},'user':{k:x['user'].get(k) for k in ('id','name','profile_picture')}} for x in tracks if x.get('is_streamable') and not x.get('is_stream_gated') and x.get('is_available')!=False and (x.get('duration') or 0)>35]
               if songs: data['radio']=songs
           except Exception as e: print(e)
+          try:
+              page=get('https://blog.upsound.ai/charts/vk/')
+              stamp=re.search(r'data-chart-date="(\d{4}-\d{2}-\d{2})"',page)[1]
+              result=[]
+              for block in page.split('<li class="row"')[1:]:
+                  block=block.split('</li>')[0]
+                  def field(pattern):
+                      m=re.search(pattern,block)
+                      return html.unescape(re.sub('<[^>]*>','',m[1]).strip()) if m else ''
+                  rank=field(r'class="pos"[^>]*>(.*?)</span>')
+                  if not rank.isdigit() or int(rank)!=len(result)+1: break
+                  title=field(r'class="title"[^>]*>(.*?)</(?:a|span)>')
+                  artist=field(r'class="artists"[^>]*>(.*?)</span>')
+                  link=field(r'href="(https://vk\.ru/audio-?\d+_\d+)"')
+                  cover=field(r'<img src="(/covers/[A-Za-z0-9._-]+)"')
+                  assert title and artist
+                  result.append(dict(t=title,a=artist,url=link,img='https://blog.upsound.ai'+cover if cover else '',s=2))
+              assert len(result)==100
+              data['vkru']=dict(day=stamp,data=result,urls=['https://blog.upsound.ai/charts/vk/'])
+              print('VK',stamp,len(result))
+          except Exception as e: print('VK unavailable',repr(e))
+          import hashlib
+          for filename,checksum in [('Electrodoodle','75227ad153780ee0c57ae529caa7f8a891877a46596ff8800a16c90b34b6d18c'),('Local%20Forecast','c0b120cb91a62468f5024162c8942dd2310696c076b6a1df2b88892350575b87')]:
+              target=pathlib.Path(filename.replace('%20','-')+'.mp3')
+              if target.exists(): continue
+              try:
+                  with urllib.request.urlopen('https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+filename+'.mp3',timeout=40) as res:
+                      blob=res.read(8000000)
+                  if hashlib.sha256(blob).hexdigest()==checksum: target.write_bytes(blob)
+                  else: print(filename,'unverified')
+              except Exception as e: print(e)
           assert len(data)>1
           path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add charts.json
+          for f in Electrodoodle.mp3 Local-Forecast.mp3; do if test -f "$f"; then git add "$f"; fi; done
           git diff --cached --quiet && exit 0
           git commit -m "Update radio charts and Audius picks"
           git pull --rebase origin main
