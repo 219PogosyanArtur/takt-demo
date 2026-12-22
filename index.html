@@ -162,7 +162,13 @@ wave();renderHome();showChart()
 if(page===1){main.innerHTML='<h2>Поиск</h2><input id="q" type="search" placeholder="Трек, артист или настроение" oninput="query=this.value;idx++;netQ=null;results()" onkeydown="if(event.keyCode===13)searchNet(query)"><div class="wrap">'+chip('Радио по странам','radio8()','audio-lines')+chip('Поиск в Audius','searchNet(query)','search')+moods.slice(1).map((m,i)=>chip(m,'findMood('+(i+1)+')')).join('')+'</div><div id="results"></div>';$('#q').value=query;results()}
 if(page===2)main.innerHTML=section('Коллекция',chip('Облако','cloudView()'))+'<div class="wrap">'+chip('Плейлист','createList(-1)','plus')+chip('Перенос и файлы','transferTools()','folder-open')+'</div>'+lists.map((l,i)=>chip(esc(l.name)+' · '+listData(i).length,'playlist('+i+')','list-music')).join(' ')+'<h3>Мои треки · '+own().length+'</h3>'+rows(own())+libUI()+'<h3>Недавно играли</h3>'+rows(hist)
 dock()}
-function results(){let found=unique(Object.keys(markets).flatMap(k=>cache[k]?.data||[]).concat(library,singles)).filter((r,i,a)=>a.findIndex(v=>ref(v)===ref(r))===i).filter(r=>query.trim()&&normalizeSong(r.a+' '+r.t).includes(normalizeSong(query))).slice(0,30);window.found4=found;let norm=t=>t.toLowerCase().replaceAll('ё','е'),ids=all.filter(i=>norm(query).trim().split(/\s+/).every(w=>norm(titles[i]+' '+artists[i]+' '+moods.filter((_,k)=>sets[k].includes(i)).join(' ')+(sets[2].includes(i)?' спорт тренировка':'')).includes(w)));let q=norm(query).trim(),matches=q?radioArtists.filter(i=>norm(artists[i]).includes(q)):[],albums=q?releases.filter(a=>norm(a.title+' '+artists[a.items[0]]).includes(q)):[]
+function results(){let term=normalizeSong(query.trim()),found=[],seen=new Set()
+if(term)for(let r of [...mainChart(),...library,...singles,...Object.keys(markets).flatMap(k=>cache[k]?.data||[])]){
+ if(!normalizeSong(r.a+' '+r.t).includes(term))continue
+ let key=ref(r);if(seen.has(key))continue
+ seen.add(key);found.push(r);if(found.length===30)break
+}
+window.found4=found;let norm=t=>t.toLowerCase().replaceAll('ё','е'),ids=all.filter(i=>norm(query).trim().split(/\s+/).every(w=>norm(titles[i]+' '+artists[i]+' '+moods.filter((_,k)=>sets[k].includes(i)).join(' ')+(sets[2].includes(i)?' спорт тренировка':'')).includes(w)));let q=norm(query).trim(),matches=q?radioArtists.filter(i=>norm(artists[i]).includes(q)):[],albums=q?releases.filter(a=>norm(a.title+' '+artists[a.items[0]]).includes(q)):[]
 $('#results').innerHTML=(q?popular(q):'')+(matches.length?section('Исполнители')+people(matches):'')+(albums.length?section('Альбомы')+discs(albums):'')+(query.trim()&&netQ===query.trim()?'<p>'+busy+'</p>'+(live.length?rows(live):''):'')+(found.length?'<h3>Чарты и мои записи</h3>'+found.map((r,j)=>'<button class="song ranked" onclick="openSong(window.found4['+j+'])">'+smallArt(r,j)+caption(r)+'</button>').join(''):'')+'<h3>В медиатеке</h3>'+(ids.length?rows(ids.slice(0,60)):'<p>Попробуй поиск в Audius</p>')}
 function findMood(i){$('#q').value=query=moods[i];results()}
 function go(p){page=p;draw();scrollTo(0,0);if(p===1)$('#q').focus()}
@@ -863,11 +869,11 @@ function radio8(code='am'){
  overlay('Радио по странам','<div class="countries">'+Object.keys(markets).filter(k=>k!=='vkru').map(k=>chip(markets[k],'radio8(&quot;'+k+'&quot;)','',code===k?'on':'')).join('')+'</div>'+(d?'<p>'+markets[code]+' · '+new Date(d.at).toLocaleDateString('ru')+'</p>'+chartRows(100,code):'<p>Пока нет данных об эфирах</p>'))
  modal.querySelector('.countries .on')?.scrollIntoView({block:'nearest',inline:'center'})
 }
-function video8(r){
+function video8(r,retry=false){
  pauseNow();station=false
  window.opened4=r
  let v=clip(r), k=singles.indexOf(v)
- overlay(r.t,'<h3>'+esc(r.a)+'</h3><iframe id="clip8" title="YouTube · '+esc(r.t)+'" src="https://www.youtube.com/embed/'+v.id+'?playsinline=1&amp;autoplay=1&amp;rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><p>Если музыка не началась, нажми ▶ в плеере YouTube. Доступность зависит от региона.</p><div class="wrap">'+chip('В мои треки','saveRecords([window.opened4])','plus')+chip('Исполнитель','star8(namesOf(window.opened4)[0])','audio-lines')+(v.album?chip('I AM 2','album8()')+(k<23?chip('Далее','video8(singles['+(k+1)+'])','skip-forward'):''):'')+'</div>')
+ overlay(r.t,'<h3>'+esc(r.a)+'</h3><iframe id="clip8" loading="eager" title="YouTube · '+esc(r.t)+'" src="https://www.youtube'+(retry?'':'-nocookie')+'.com/embed/'+v.id+'?playsinline=1&amp;autoplay=0&amp;rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><p>Нажми ▶ в плеере YouTube. Если загрузка зависла, попробуй перезапустить плеер.</p><div class="wrap">'+chip('Перезапустить','video8(window.opened4,'+(!retry)+')','repeat')+chip('В мои треки','saveRecords([window.opened4])','plus')+chip('Исполнитель','star8(namesOf(window.opened4)[0])','audio-lines')+(v.album?chip('I AM 2','album8()')+(k<23?chip('Далее','video8(singles['+(k+1)+'])','skip-forward'):''):'')+'</div>')
 }
 modal.addEventListener('close',()=>{if(!modal.open)$('#clip8')?.remove()})
 function openSong(r){
