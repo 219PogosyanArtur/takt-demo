@@ -24,7 +24,7 @@ def image(obj):
     return (obj or {}).get('480x480','')
 
 def eligible(t):
-    return t.get('is_streamable') and not any(t.get(k) for k in ('is_delete','is_unlisted','is_stream_gated','stream_conditions')) and t.get('is_available')!=False and (t.get('duration') or 0)>40 and not re.search(r'\b(preview|snippet|teaser|trailer)\b',t['title'],re.I)
+    return t.get('is_streamable') and not any(t.get(k) for k in ('is_delete','is_unlisted','is_stream_gated','stream_conditions','is_ai_generated','is_ai_music','ai_attribution_user_id')) and t.get('is_available')!=False and (t.get('duration') or 0)>40 and not re.search(r'\b(preview|snippet|teaser|trailer|demo|wip|ai|suno|udio|ai[ -]?(music|generated|cover|song|voice))\b|нейросет|ии[- ]?(кавер|музыка)|демоверсия',' '.join(str(x or '') for x in [t.get('title'),t.get('tags'),t.get('user',{}).get('name')]),re.I)
 
 def compact(t):
     user=t['user']
